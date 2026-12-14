@@ -163,7 +163,7 @@ describe("test getting created tasks", () => {
   it("22. returns a tasks array of length 1", () => {
     saveData = saveRes._getJSONData();
 
-    expect(saveData.tasks.length).toBe(1);
+    expect(saveData.tasks).toHaveLength(1);
   });
 
   it("23. returns the expected task title", () => {
