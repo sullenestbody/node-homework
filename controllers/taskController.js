@@ -1,4 +1,8 @@
-const { taskSchema, patchTaskSchema } = require("../validation/taskSchema");
+const {
+  taskSchema,
+  patchTaskSchema,
+  prioritySchema,
+} = require("../validation/taskSchema");
 const prisma = require("../db/prisma");
 
 // CREATE a task
@@ -43,6 +47,14 @@ exports.index = async (req, res, next) => {
 
     // Search filtering
     const whereClause = { userId: req.user.id };
+
+    if (req.query.priority !== undefined) {
+      const { error, value } = prioritySchema.validate(req.query.priority);
+      if (error) {
+        return res.status(400).json({ message: error.message });
+      }
+      whereClause.priority = value;
+    }
 
     if (req.query.find) {
       whereClause.title = {

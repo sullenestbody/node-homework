@@ -6,7 +6,7 @@ const scrypt = util.promisify(crypto.scrypt);
 const { randomUUID } = require("crypto");
 const jwt = require("jsonwebtoken");
 const { StatusCodes } = require("http-status-codes");
-const cookieFlags = (req) => {
+const cookieFlags = () => {
   return {
     httpOnly: true,
     secure: process.env.NODE_ENV === "production",
@@ -14,10 +14,10 @@ const cookieFlags = (req) => {
   };
 };
 
-const setJwtCookie = (req, res, user) => {
+const setJwtCookie = (res, user) => {
   const payload = { id: user.id, csrfToken: randomUUID() };
   const token = jwt.sign(payload, process.env.JWT_SECRET, { expiresIn: "1h" });
-  res.cookie("jwt", token, { ...cookieFlags(req), maxAge: 3600000 });
+  res.cookie("jwt", token, { ...cookieFlags(), maxAge: 3600000 });
   return payload.csrfToken;
 };
 // Create a salted password hash
@@ -67,11 +67,9 @@ async function register(req, res, next) {
     isPerson = true;
   }
   if (!isPerson) {
-    return res
-      .status(StatusCodes.BAD_REQUEST)
-      .json({
-        message: "Bot verification failed. Please complete the reCAPTCHA.",
-      });
+    return res.status(StatusCodes.BAD_REQUEST).json({
+      message: "Bot verification failed. Please complete the reCAPTCHA.",
+    });
   }
 
   const { error, value } = userSchema.validate(req.body || {}, {
@@ -148,7 +146,7 @@ async function register(req, res, next) {
       return { user: newUser, welcomeTasks };
     });
 
-    const csrfToken = setJwtCookie(req, res, result.user);
+    const csrfToken = setJwtCookie(res, result.user);
 
     return res.status(201).json({
       name: result.user.name,
@@ -196,7 +194,7 @@ async function logon(req, res, next) {
       });
     }
 
-    const csrfToken = setJwtCookie(req, res, user);
+    const csrfToken = setJwtCookie(res, user);
 
     return res.status(200).json({
       name: user.name,
@@ -210,7 +208,7 @@ async function logon(req, res, next) {
 
 // LOGOFF
 function logoff(req, res) {
-  res.clearCookie("jwt", cookieFlags(req));
+  res.clearCookie("jwt", cookieFlags());
 
   return res.status(200).json({
     message: "Logged off successfully",
