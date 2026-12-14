@@ -18,7 +18,7 @@ module.exports = defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ["**/*.spec.js", "**/*.test.js"],
+    files: ["**/*.spec.js", "**/*.test.js", "test/**/*.js"],
     plugins: { jest: pluginJest },
     languageOptions: {
       globals: pluginJest.environments.globals.globals,

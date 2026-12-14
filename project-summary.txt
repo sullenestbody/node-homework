@@ -1,1 +1,32 @@
 https://sullenestbody-node-homework.onrender.com
+
+Tasklist lets each user create, read, update and delete their own tasks.
+
+New feature
+GET /api/tasks now accepts an optional priority filter. It works with the
+existing title search and pagination. The list and the total count use the
+same filters and only include tasks owned by the signed-in user.
+
+How to test in Postman
+1. Sign in with POST /api/users/logon using an existing demo account.
+   Send a JSON body with "email" and "password". Keep cookies enabled so
+   Postman sends the session cookie on the following GET requests.
+2. Send GET /api/tasks to see the unfiltered list. A new account starts
+   with one task of each priority.
+3. Send GET /api/tasks?priority=high. Only high-priority tasks should
+   appear. Try medium and low to see the other priorities.
+4. Send GET /api/tasks?priority=high&find=first&page=1&limit=5.
+   On a fresh account this matches "Add your first task". The pagination
+   total counts only matching tasks.
+5. Send GET /api/tasks?priority=urgent to see a 400 validation error.
+
+GET /api/tasks takes no request body. The optional query parameters are
+priority (low, medium or high), find (case-insensitive title substring),
+page (default 1) and limit (default 10). A successful request returns 200
+with tasks and pagination. A missing session returns 401. When no tasks
+match, the API returns 404. Blank or repeated priorities return 400.
+
+Deployment check
+GET /health takes no body or query parameters. It checks the database
+connection without using the API request allowance. It returns 200 with
+status "ok" and db "connected" when the database is reachable.

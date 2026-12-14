@@ -19,6 +19,8 @@ app.use(
   rateLimiter({
     windowMs: 15 * 60 * 1000,
     max: 100,
+    // Render checks the database even when the API request limit is reached.
+    skip: (req) => req.method === "GET" && req.path === "/health",
   }),
 );
 
@@ -37,10 +39,10 @@ app.get("/health", async (req, res) => {
     await prisma.$queryRaw`SELECT 1`;
     res.json({ status: "ok", db: "connected" });
   } catch (err) {
+    console.error("Database health check failed", err.code || err.name);
     res.status(500).json({
       status: "error",
       db: "not connected",
-      error: err.message,
     });
   }
 });
