@@ -1,4 +1,6 @@
 function errorHandler(err, req, res, next) {
+  if (res.headersSent) return next(err);
+
   console.error(err);
   if (err.name === "PrismaClientInitializationError") {
     console.error("Couldn't connect to the database. Is it running?");

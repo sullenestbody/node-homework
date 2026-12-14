@@ -1,7 +1,6 @@
-
 function notFound(req, res) {
   return res.status(404).json({
-    message: `No route found for ${req.method} ${req.path}`
+    message: `No route found for ${req.method} ${req.path}`,
   });
 }
 
